@@ -43,6 +43,21 @@
   .words { display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 24px; margin-top: 26px; font-size: 26px; font-weight: 700; padding: 0; list-style: none; }
   .words li::before { content: "☐ "; color: var(--muted); }
   .foot { margin-top: 20px; font-size: 15px; color: var(--muted); text-align:center; }
+  input[type=text] { font: inherit; padding: 12px 14px; border: 2px solid #C9D3DF; border-radius: 12px; width: 100%; max-width: 360px; min-height: 52px; }
+  .coach { background: #E8EEF6; border-left: 8px solid var(--sun); border-radius: 12px; padding: 18px 22px; margin: 0 0 22px; font-size: 24px; font-weight: 700; color: var(--navy); }
+  .coach.done { background: #FCE3CF; }
+  .howto { color: var(--muted); font-size: 19px; margin: 0 0 14px; }
+  .videobox { margin: 0 0 22px; }
+  .videobox video { width: 100%; max-width: 720px; border-radius: 12px; background:#000; }
+  .videobox p { font-size: 18px; color: var(--muted); margin: 6px 0 0; }
+  @media screen {
+    .grid.play div { cursor: pointer; user-select: none; -webkit-user-select: none; }
+    .grid.play div:hover { background: #F1F5FA; }
+    .grid.play div.start { background: var(--sun); color: #1A1A1A; }
+    .grid.play div.found { background: #CFE8D5; font-weight: 900; }
+    .words li.done { text-decoration: line-through; color: var(--muted); }
+    .words li.done::before { content: "☑ "; }
+  }
   footer { padding: 30px 0 46px; color: var(--muted); font-size: 18px; border-top: 1px solid #DDE3EA; }
   @media print {
     @page { size: A4; margin: 12mm; }
@@ -73,6 +88,12 @@
         <legend>Thema</legend>
         <div class="choices" id="themes"></div>
       </fieldset>
+
+      <div>
+        <label class="lbl" for="naam">Uw voornaam (voor een persoonlijke groet)</label>
+        <input type="text" id="naam" autocomplete="given-name" maxlength="30">
+        <p class="hint">Dit blijft alleen op dit apparaat. Er wordt niets verstuurd.</p>
+      </div>
 
       <div id="ownBox" hidden>
         <label class="lbl" for="own">Uw eigen woorden</label>
@@ -160,15 +181,20 @@ function render(p, title){
   const sheet=document.getElementById("sheet");
   const fontSize = p.size<=10 ? "clamp(20px,4.6vw,40px)" : p.size<=12 ? "clamp(18px,3.9vw,34px)" : "clamp(15px,3.3vw,29px)";
   const hits = new Set(p.placed.flatMap(x=>x.cells));
-  const cells = (sol)=> p.grid.flat().map((ch,i)=>`<div class="${sol&&hits.has(i)?"hit":""}">${ch}</div>`).join("");
-  const words = p.placed.map(x=>x.word).sort().map(w=>`<li>${w}</li>`).join("");
+  const cells = (sol)=> p.grid.flat().map((ch,i)=> sol
+    ? `<div class="${hits.has(i)?"hit":""}">${ch}</div>`
+    : `<div data-i="${i}" role="button" tabindex="0" aria-label="letter ${ch}">${ch}</div>`).join("");
+  const words = p.placed.map(x=>x.word).sort().map(w=>`<li data-w="${w}">${w}</li>`).join("");
   const gridStyle = `grid-template-columns:repeat(${p.size},1fr);font-size:${fontSize}`;
   sheet.innerHTML = `
     <section class="page">
       <h2>${title}</h2>
       <p class="sub">Zoek de woorden in het rooster. Streep ze af als u ze gevonden heeft.</p>
-      <div class="grid" style="${gridStyle}">${cells(false)}</div>
-      <ul class="words">${words}</ul>
+      <p class="howto no-print">Liever op het scherm? Tik op de eerste letter van een woord en daarna op de laatste letter.</p>
+      <div class="coach no-print" id="coach" role="status" aria-live="polite"></div>
+      <div class="videobox no-print" id="videoBox" hidden></div>
+      <div class="grid play" id="play" style="${gridStyle}">${cells(false)}</div>
+      <ul class="words" id="wordlist">${words}</ul>
       <p class="foot">Wijs &amp; Wakker · wijsenwakker.nl</p>
     </section>
     <section class="page">
@@ -178,6 +204,7 @@ function render(p, title){
       <p class="foot">Wijs &amp; Wakker · wijsenwakker.nl</p>
     </section>`;
   document.getElementById("print").disabled=false;
+  startPlay(p);
   sheet.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
 }
 
@@ -217,6 +244,88 @@ document.getElementById("today").addEventListener("click",()=>{
   make(seed);
 });
 document.getElementById("print").addEventListener("click",()=>window.print());
+
+/* ---- Op het scherm puzzelen met aanmoediging ---- */
+// Zet hier later de bestandsnaam van een filmpje, bijvoorbeeld "video/welkom.mp4". Leeg = geen filmpje.
+// Per thema een filmpje (sleutel = themanaam), bijvoorbeeld { vroeger: "video/welkom-vroeger.mp4" }.
+const VIDEOS = { start: { vroeger: "video/welkom-vroeger.mp4" }, klaar: {} };
+const VIDEO_TEXT = { start: "Een korte groet en een verhaaltje bij deze puzzel.", klaar: "Een felicitatie voor de afgeronde puzzel." };
+
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+};
+const nameInput = document.getElementById("naam");
+nameInput.value = store.get("ww_naam") || "";
+nameInput.addEventListener("change", ()=>store.set("ww_naam", nameInput.value.trim()));
+function naam(){ return nameInput.value.trim(); }
+function met(t){ const n=naam(); return n ? t.replace("{n}", ", "+n) : t.replace("{n}",""); }
+
+const MSG = {
+  start: ["Veel puzzelplezier{n}. Neem er rustig de tijd voor.", "Welkom{n}. Fijn dat u er weer bent. Zoek maar een woord uit."],
+  goed: ["Goed gezien{n}!", "Mooi, dat is er één{n}.", "Scherp{n}! Dat woord had u zo gevonden.", "Prachtig{n}. Zo gaat het goed."],
+  half: ["U bent al op de helft{n}. Het gaat lekker.", "De helft is gevonden{n}. Even doorzetten, u doet het mooi."],
+  bijna: ["Nog maar één woord te gaan{n}. U kunt het!"],
+  mis: ["Dat is hem net niet. Probeer het gerust nog eens.", "Bijna. Tik op een andere letter en kijk opnieuw.", "Geen probleem, u mag zo vaak proberen als u wilt."],
+  klaar: ["Klaar{n}! Wat knap, alle woorden gevonden.", "Gefeliciteerd{n}! De puzzel is af. Even een kopje thee?"]
+};
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+let play = null;
+function say(text, done){ const c=document.getElementById("coach"); c.textContent=text; c.classList.toggle("done", !!done); }
+function showVideo(key){
+  const box=document.getElementById("videoBox");
+  const src = VIDEOS[key] && VIDEOS[key][form.theme.value];
+  if(!src){ box.hidden=true; box.innerHTML=""; return; }
+  box.innerHTML=`<video controls preload="none" src="${src}"></video><p>${VIDEO_TEXT[key]} Dit is een virtuele verteller, geen echt persoon.</p>`;
+  box.hidden=false;
+}
+function dayNumber(){ const d=new Date(); return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); }
+function updateStreak(){
+  const dn=dayNumber(); const last=Number(store.get("ww_last")||0); let n=Number(store.get("ww_streak")||0);
+  if(last===dn) return n||1;
+  n = (last===dn-1) ? n+1 : 1;
+  store.set("ww_last", String(dn)); store.set("ww_streak", String(n));
+  return n;
+}
+function startPlay(p){
+  play = { p, found: new Set(), start: null };
+  say(met(pick(MSG.start)));
+  showVideo("start");
+  const el=document.getElementById("play");
+  el.addEventListener("click", e=>{ const c=e.target.closest("[data-i]"); if(c) tap(Number(c.dataset.i)); });
+  el.addEventListener("keydown", e=>{ if((e.key==="Enter"||e.key===" ") && e.target.dataset.i){ e.preventDefault(); tap(Number(e.target.dataset.i)); } });
+}
+function cellEl(i){ return document.querySelector(`#play [data-i="${i}"]`); }
+function tap(i){
+  if(!play) return;
+  const size=play.p.size;
+  if(play.start===null){ play.start=i; cellEl(i).classList.add("start"); return; }
+  const s=play.start; cellEl(s).classList.remove("start"); play.start=null;
+  if(s===i) return;
+  const r0=Math.floor(s/size), c0=s%size, r1=Math.floor(i/size), c1=i%size;
+  const dr=r1-r0, dc=c1-c0;
+  let line=null;
+  if(dr===0||dc===0||Math.abs(dr)===Math.abs(dc)){
+    const len=Math.max(Math.abs(dr),Math.abs(dc))+1, sr=Math.sign(dr), sc=Math.sign(dc);
+    line=[]; for(let k=0;k<len;k++) line.push((r0+sr*k)*size+(c0+sc*k));
+  }
+  const hit = line && play.p.placed.find(x=>!play.found.has(x.word) && x.cells.length===line.length &&
+    (x.cells.every((v,k)=>v===line[k]) || x.cells.every((v,k)=>v===line[line.length-1-k])));
+  if(!hit){ say(met(pick(MSG.mis))); return; }
+  play.found.add(hit.word);
+  hit.cells.forEach(ci=>cellEl(ci).classList.add("found"));
+  const li=document.querySelector(`#wordlist [data-w="${hit.word}"]`); if(li) li.classList.add("done");
+  const total=play.p.placed.length, n=play.found.size;
+  if(n===total){
+    const streak=updateStreak();
+    let t=met(pick(MSG.klaar));
+    if(streak>1) t+=` U puzzelt al ${streak} dagen op rij.`;
+    say(t,true); showVideo("klaar");
+  } else if(n===total-1) say(met(pick(MSG.bijna)));
+  else if(n===Math.ceil(total/2)) say(met(pick(MSG.half)));
+  else say(met(pick(MSG.goed)));
+}
 </script>
 </body>
 </html>
