@@ -26,6 +26,14 @@
   .badge { display:inline-block; background: var(--sun); color:#1A1A1A; font-weight:800; padding: 8px 18px; border-radius: 10px; margin-bottom: 22px; font-size: 19px; }
   .btn { display:inline-block; background: var(--sun); color:#1A1A1A; text-decoration:none; font-weight:800; padding: 16px 28px; border-radius: 12px; font-size: 22px; min-height:44px; }
   .btn:hover, .btn:focus { background:#F2913F; color:#1A1A1A; }
+  .btn.ghost { background: transparent; color:#fff; border: 2px solid #fff; }
+  .hero-text .btn { margin: 0 12px 12px 0; }
+  .btn.ghost:hover, .btn.ghost:focus { background:#fff; color: var(--navy); }
+  .steps { counter-reset: s; display:flex; flex-wrap:wrap; gap:24px; padding:0; list-style:none; }
+  .steps li { flex: 1 1 280px; background: var(--soft); border-radius: 18px; padding: 30px; counter-increment: s; }
+  .steps li::before { content: counter(s); display:inline-flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:50%; background: var(--sun); color:#1A1A1A; font-weight:800; font-size:26px; margin-bottom: 14px; }
+  .steps h3 { margin:0 0 8px; font-size: 26px; color: var(--navy); }
+  .steps p { margin:0; color: var(--muted); }
   .hero-art { flex: 1 1 320px; display:flex; justify-content:center; }
   .hero-art img { width: 100%; max-width: 360px; height:auto; }
   section { padding: 72px 0; }
@@ -51,10 +59,11 @@
   <div class="hero">
     <div class="wrap hero-grid">
       <div class="hero-text">
-        <span class="badge">Elke dag een nieuwe start</span>
-        <h1>Voor wie scherp blijft en nog van alles wil</h1>
-        <p>Wijs &amp; Wakker maakt slimme, goed leesbare producten voor mensen met levenservaring en zin in de dag. Om uzelf uit te dagen, bezig te blijven en het digitale leven makkelijker te maken.</p>
-        <a class="btn" href="mailto:wijsenwakker@gmail.com?subject=Houd%20mij%20op%20de%20hoogte">Houd mij op de hoogte</a>
+        <span class="badge">Puzzelen met gezelschap</span>
+        <h1>Puzzelen is gezelliger met iemand erbij</h1>
+        <p>Wijs &amp; Wakker maakt woordzoekers in echt grote letters, met een vriendelijke verteller die meekijkt en u aanmoedigt. Gratis, zonder account. Voor uzelf of voor uw (groot)ouders.</p>
+        <a class="btn" href="puzzelmaker.html">Begin met puzzelen</a>
+        <a class="btn ghost" href="mailto:wijsenwakker@gmail.com?subject=Houd%20mij%20op%20de%20hoogte">Houd mij op de hoogte</a>
       </div>
       <div class="hero-art">
         <img src="logo-wit.svg" alt="Logo van Wijs en Wakker: een W voor een opkomende zon">
@@ -63,6 +72,27 @@
   </div>
 
   <section>
+    <div class="wrap">
+      <h2>Zo werkt het</h2>
+      <ol class="steps">
+        <li>
+          <h3>Kies een puzzel</h3>
+          <p>Tik op "Puzzel van vandaag", of kies zelf een thema zoals Vroeger, De tuin of Kerst. U kunt ook de namen van uw kleinkinderen gebruiken.</p>
+        </li>
+        <li>
+          <h3>Zoek de woorden</h3>
+          <p>Tik op de eerste letter van een woord en daarna op de laatste. Is het goed, dan kleurt het woord groen. U kunt de puzzel ook uitprinten.</p>
+        </li>
+        <li>
+          <h3>Er zit iemand bij</h3>
+          <p>Bij het thema Vroeger vertelt Marieke, een virtuele verteller, eerst een verhaaltje. Daarna moedigt de puzzel u aan bij elk woord dat u vindt.</p>
+        </li>
+      </ol>
+      <p style="margin-top:28px"><a class="btn" href="puzzelmaker.html">Begin met puzzelen</a></p>
+    </div>
+  </section>
+
+  <section class="soon">
     <div class="wrap">
       <h2>Waar Wijs &amp; Wakker voor staat</h2>
       <div class="cards">
@@ -83,14 +113,6 @@
   </section>
 
   <section>
-    <div class="wrap">
-      <h2>Nu al gratis: de Puzzelmaker</h2>
-      <p>Maak in een paar klikken een woordzoeker in echt grote letters. Kies een thema, of gebruik de namen van uw (klein)kinderen. Direct printen, zonder account.</p>
-      <a class="btn" href="puzzelmaker.html">Maak een puzzel</a>
-    </div>
-  </section>
-
-  <section class="soon">
     <div class="wrap">
       <h2>Binnenkort: puzzelboeken in grote letters</h2>
       <p>Als eerste komen woordzoekers en sudoku's in echt grote letters, met alle antwoorden achterin. Daarna volgen meer producten om scherp en bezig te blijven. Volg ons, dan hoort u het als eerste.</p>

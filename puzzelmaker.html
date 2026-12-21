@@ -43,6 +43,11 @@
   .words { display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 24px; margin-top: 26px; font-size: 26px; font-weight: 700; padding: 0; list-style: none; }
   .words li::before { content: "☐ "; color: var(--muted); }
   .foot { margin-top: 20px; font-size: 15px; color: var(--muted); text-align:center; }
+  .how { padding-left: 28px; margin: 0 0 22px; }
+  .how li { margin-bottom: 8px; }
+  button.big { font-size: 30px; padding: 20px 44px; min-height: 76px; border-radius: 16px; }
+  .bigstart { margin: 0 0 8px; }
+  h2.sect { font-size: 28px; color: var(--navy); margin: 0 0 14px; }
   input[type=text] { font: inherit; padding: 12px 14px; border: 2px solid #C9D3DF; border-radius: 12px; width: 100%; max-width: 360px; min-height: 52px; }
   .coach { background: #E8EEF6; border-left: 8px solid var(--sun); border-radius: 12px; padding: 18px 22px; margin: 0 0 22px; font-size: 24px; font-weight: 700; color: var(--navy); }
   .coach.done { background: #FCE3CF; }
@@ -80,9 +85,18 @@
 
 <main class="wrap">
   <div class="no-print">
-    <h1>Puzzelmaker: woordzoeker in grote letters</h1>
-    <p class="intro">Kies een thema of typ uw eigen woorden. Klik op "Maak puzzel" en print hem uit. Gratis, zonder account.</p>
+    <h1>Puzzelen met gezelschap</h1>
+    <p class="intro">Een woordzoeker in echt grote letters. Gratis, zonder account.</p>
 
+    <ol class="how">
+      <li><strong>Kies een puzzel.</strong> Tik op de grote knop hieronder, of kies zelf een thema.</li>
+      <li><strong>Zoek een woord.</strong> Tik op de eerste letter en daarna op de laatste letter van het woord.</li>
+      <li><strong>Klaar?</strong> Dan krijgt u een compliment. Liever op papier? Tik dan op "Printen".</li>
+    </ol>
+    <p class="bigstart"><button type="button" class="primary big" id="todayBig">Puzzel van vandaag</button></p>
+    <p class="hint" style="margin-bottom:30px">Bij het thema <strong>Vroeger</strong> vertelt Marieke, een virtuele verteller, eerst een kort verhaaltje.</p>
+
+    <h2 class="sect">Zelf een puzzel kiezen</h2>
     <form class="panel" id="form" onsubmit="return false">
       <fieldset>
         <legend>Thema</legend>
@@ -113,7 +127,6 @@
 
       <div class="buttons">
         <button type="button" class="primary" id="make">Maak puzzel</button>
-        <button type="button" id="today">Puzzel van vandaag</button>
         <button type="button" id="print" disabled>Printen</button>
       </div>
       <p class="msg" id="msg" role="status"></p>
@@ -236,7 +249,7 @@ function make(seed){
   render(p, title);
 }
 document.getElementById("make").addEventListener("click",()=>make(Math.floor(Math.random()*1e9)));
-document.getElementById("today").addEventListener("click",()=>{
+document.getElementById("todayBig").addEventListener("click",()=>{
   const d=new Date(); const seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
   const keys=Object.keys(THEMES).filter(k=>k!=="eigen");
   form.theme.value = keys[seed % keys.length];
