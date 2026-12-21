@@ -48,6 +48,19 @@
   button.big { font-size: 30px; padding: 20px 44px; min-height: 76px; border-radius: 16px; }
   .bigstart { margin: 0 0 8px; }
   h2.sect { font-size: 28px; color: var(--navy); margin: 0 0 14px; }
+  .tell { background: #FFF8E8; border: 2px solid var(--line); border-left: 8px solid var(--sun); border-radius: 8px; padding: 22px 24px; margin: 0 0 22px; }
+  .tell h3 { margin: 0 0 6px; font-size: 30px; color: var(--navy); }
+  .tell .q { font-size: 24px; font-weight: 700; margin: 0 0 14px; color: var(--ink); }
+  .tell textarea { min-height: 140px; margin-bottom: 14px; }
+  .memlist { margin: 36px 0 0; }
+  .memlist ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px; }
+  .memlist li { background: #fff; border: 2px solid var(--line); border-radius: 8px; padding: 18px 22px; }
+  .memlist .meta { font-size: 17px; color: var(--muted); margin: 0 0 6px; }
+  .memlist .txt { margin: 0 0 12px; white-space: pre-wrap; }
+  .memlist .row { display:flex; flex-wrap:wrap; gap: 10px; }
+  .memlist .row a, .memlist .row button { font-size: 18px; min-height: 46px; padding: 8px 18px; border-radius: 10px; }
+  .memlist .row a { display:inline-flex; align-items:center; border: 2px solid var(--navy); background:#fff; text-decoration:none; }
+  button.rec { background: #B3261E; border-color: #B3261E; color: #fff; }
   input[type=text] { font: inherit; padding: 12px 14px; border: 2px solid #C9D3DF; border-radius: 12px; width: 100%; max-width: 360px; min-height: 52px; }
   .coach { background: #F3DFC0; border-left: 8px solid var(--sun); border-radius: 12px; padding: 18px 22px; margin: 0 0 22px; font-size: 24px; font-weight: 700; color: var(--navy); }
   .coach.done { background: #FCE3CF; }
@@ -132,6 +145,11 @@
       </div>
       <p class="msg" id="msg" role="status"></p>
     </form>
+
+    <section id="memories" class="memlist" hidden>
+      <h2 class="sect">Mijn herinneringen</h2>
+      <ul id="memItems"></ul>
+    </section>
   </div>
 
   <div class="sheet" id="sheet" aria-live="polite"></div>
@@ -207,6 +225,19 @@ function render(p, title){
       <p class="howto no-print">Liever op het scherm? Tik op de eerste letter van een woord en daarna op de laatste letter.</p>
       <div class="coach no-print" id="coach" role="status" aria-live="polite"></div>
       <div class="videobox no-print" id="videoBox" hidden></div>
+      <div class="tell no-print" id="tell" hidden>
+        <h3>Vertel eens...</h3>
+        <p class="q" id="tellQ"></p>
+        <label class="lbl" for="story">Uw verhaal</label>
+        <textarea id="story" rows="5" placeholder="Typ hier, of tik op 'Spreek in'"></textarea>
+        <div class="buttons">
+          <button type="button" id="mic" hidden>Spreek in</button>
+          <button type="button" class="primary" id="saveStory">Bewaar mijn verhaal</button>
+        </div>
+        <p class="hint" id="micHint" hidden>Spreek rustig en duidelijk. Het inspreken gebruikt de spraakherkenning van uw browser. Bij sommige browsers wordt het geluid daarvoor naar de maker van de browser gestuurd.</p>
+        <p class="msg" id="tellMsg" role="status"></p>
+        <p class="hint">Uw verhaal wordt alleen op dit apparaat bewaard. Delen doet u zelf, als u dat wilt.</p>
+      </div>
       <div class="grid play" id="play" style="${gridStyle}">${cells(false)}</div>
       <ul class="words" id="wordlist">${words}</ul>
       <p class="foot">Wijs &amp; Wakker · wijsenwakker.nl</p>
@@ -309,7 +340,8 @@ function updateStreak(){
   return n;
 }
 function startPlay(p){
-  play = { p, found: new Set(), start: null };
+  play = { p, found: new Set(), start: null, theme: form.theme.value };
+  bindTell();
   say(met(pick(MSG.start)));
   showVideo("start");
   const el=document.getElementById("play");
@@ -341,11 +373,81 @@ function tap(i){
     const streak=updateStreak();
     let t=met(pick(MSG.klaar));
     if(streak>1) t+=` U puzzelt al ${streak} dagen op rij.`;
-    say(t,true); showVideo("klaar");
+    say(t,true); showVideo("klaar"); openTell();
   } else if(n===total-1) say(met(pick(MSG.bijna)));
   else if(n===Math.ceil(total/2)) say(met(pick(MSG.half)));
   else say(met(pick(MSG.goed)));
 }
+
+/* ---- Vertel eens: een herinnering typen of inspreken en bewaren ---- */
+const QUESTIONS = {
+  vroeger: "Weet u nog de melkboer? Vertel eens hoe dat ging bij u in de straat.",
+  tuin: "Heeft u zelf ook een tuin gehad? Welke bloemen vond u het mooist?",
+  keuken: "Wat kookte u het liefst, en voor wie?",
+  dieren: "Had u vroeger een huisdier? Hoe heette het?",
+  kerst: "Hoe vierde u vroeger Kerst? Wat hoorde er altijd bij?",
+  eigen: "Vertel eens iets over de mensen of de dingen uit uw puzzel."
+};
+const THEME_NAME = { vroeger:"Vroeger", tuin:"In de tuin", keuken:"In de keuken", dieren:"Dieren", kerst:"Kerst", eigen:"Mijn puzzel" };
+
+function loadStories(){ try { return JSON.parse(store.get("ww_stories") || "[]"); } catch(e){ return []; } }
+function saveStories(a){ store.set("ww_stories", JSON.stringify(a)); }
+function shareText(s){ return (s.naam ? s.naam+" vertelt" : "Een herinnering")+" ("+s.thema+", "+s.datum+"):\n\n"+s.tekst; }
+
+function renderMemories(){
+  const list = loadStories();
+  const box = document.getElementById("memories"), ul = document.getElementById("memItems");
+  box.hidden = list.length===0; ul.innerHTML = "";
+  list.slice().reverse().forEach(s=>{
+    const li=document.createElement("li");
+    const meta=document.createElement("p"); meta.className="meta"; meta.textContent=s.thema+" · "+s.datum;
+    const txt=document.createElement("p"); txt.className="txt"; txt.textContent=s.tekst;
+    const row=document.createElement("div"); row.className="row";
+    const mail=document.createElement("a"); mail.textContent="Mailen aan familie";
+    mail.href="mailto:?subject="+encodeURIComponent("Een herinnering van vroeger")+"&body="+encodeURIComponent(shareText(s));
+    const wa=document.createElement("a"); wa.textContent="Via WhatsApp"; wa.target="_blank"; wa.rel="noopener";
+    wa.href="https://wa.me/?text="+encodeURIComponent(shareText(s));
+    const del=document.createElement("button"); del.type="button"; del.textContent="Verwijderen";
+    del.addEventListener("click",()=>{ if(confirm("Weet u het zeker? Dit verhaal wordt van dit apparaat gewist.")){ saveStories(loadStories().filter(x=>x.id!==s.id)); renderMemories(); } });
+    row.append(mail,wa,del); li.append(meta,txt,row); ul.append(li);
+  });
+}
+
+let rec = null, recOn = false;
+function stopRec(){ if(rec && recOn){ try{ rec.stop(); }catch(e){} } }
+function bindTell(){
+  const tell=document.getElementById("tell"), mic=document.getElementById("mic"), story=document.getElementById("story");
+  const hint=document.getElementById("micHint"), tmsg=document.getElementById("tellMsg");
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(SR){ mic.hidden=false; hint.hidden=false; }
+  mic.addEventListener("click",()=>{
+    if(recOn){ stopRec(); return; }
+    rec = new SR(); rec.lang="nl-NL"; rec.continuous=true; rec.interimResults=false;
+    rec.onresult = e=>{ let add=""; for(let i=e.resultIndex;i<e.results.length;i++){ if(e.results[i].isFinal) add+=e.results[i][0].transcript+" "; } if(add){ story.value=(story.value ? story.value.trimEnd()+" " : "")+add.trim(); } };
+    rec.onstart = ()=>{ recOn=true; mic.textContent="Stop met inspreken"; mic.classList.add("rec"); tmsg.textContent="Ik luister. Vertel maar rustig."; };
+    rec.onend = ()=>{ recOn=false; mic.textContent="Spreek in"; mic.classList.remove("rec"); };
+    rec.onerror = e=>{ recOn=false; tmsg.textContent = e.error==="not-allowed" ? "De microfoon is niet toegestaan. U kunt het verhaal ook typen." : "Het inspreken lukte niet. U kunt het verhaal ook typen."; };
+    try{ rec.start(); }catch(e){ tmsg.textContent="Het inspreken lukte niet. U kunt het verhaal ook typen."; }
+  });
+  document.getElementById("saveStory").addEventListener("click",()=>{
+    stopRec();
+    const tekst=story.value.trim();
+    if(!tekst){ tmsg.textContent="Typ of spreek eerst een stukje in."; return; }
+    const d=new Date();
+    const all=loadStories();
+    all.push({ id: Date.now(), naam: naam(), thema: THEME_NAME[play.theme]||"Puzzel", datum: d.toLocaleDateString("nl-NL",{day:"numeric",month:"long",year:"numeric"}), tekst });
+    saveStories(all);
+    story.value=""; renderMemories();
+    tmsg.textContent = met("Wat mooi{n}. Dank u wel dat u dit vertelt. Uw verhaal staat onder 'Mijn herinneringen'.");
+  });
+}
+function openTell(){
+  const tell=document.getElementById("tell");
+  document.getElementById("tellQ").textContent = QUESTIONS[play.theme] || QUESTIONS.eigen;
+  tell.hidden=false;
+  tell.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"center"});
+}
+renderMemories();
 </script>
 </body>
 </html>
