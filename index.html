@@ -7,30 +7,41 @@
 <meta name="description" content="Wijs & Wakker maakt slimme, goed leesbare producten voor wie scherp wil blijven en nog van alles wil ondernemen. Te beginnen met puzzelboeken in grote letters.">
 <link rel="icon" href="favicon.png" type="image/png">
 <style>
-  :root { --navy:#1F3A5F; --sun:#E07A2E; --ink:#1A2433; --soft:#F6F7F9; --muted:#44546A; }
+  :root { --navy:#4A2E1B; --sun:#E07A2E; --ink:#3A2A1E; --soft:#F6EAD3; --muted:#6B5440; --paper:#FBF4E4; --line:#D9C2A0; }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: "Segoe UI", Verdana, Arial, sans-serif; font-size: 21px; line-height: 1.6; color: var(--ink); background:#fff; }
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; font-size: 21px; line-height: 1.65; color: var(--ink); background: var(--paper); }
   a { color: var(--navy); font-weight: 700; }
-  a:hover, a:focus { color: #0F2440; }
+  a:hover, a:focus { color: #2A1608; }
   :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-  header { padding: 28px 0; }
+  header { padding: 24px 0; border-bottom: 4px double var(--line); }
   .brand { display:flex; align-items:center; gap:14px; text-decoration:none; color: var(--navy); }
   .brand img { width: 76px; height: auto; }
   .brand span { font-size: 30px; font-weight: 800; }
-  .hero { background: var(--navy); color:#fff; padding: 72px 0 80px; }
+  .hero { position: relative; background: #4A2E1B; color:#fff; padding: 84px 0 92px; border-bottom: 6px solid var(--sun); overflow: hidden; }
+  .hero::before { content:""; position:absolute; inset:0; background: url(img/jordaan-1951.jpg) center 35% / cover no-repeat; filter: sepia(.55) contrast(.95); z-index:0; }
+  .hero::after { content:""; position:absolute; inset:0; background: linear-gradient(90deg, rgba(52,30,15,.92) 0%, rgba(52,30,15,.78) 45%, rgba(52,30,15,.45) 100%); z-index:0; }
+  .hero .wrap { position: relative; z-index:1; }
+  .hero-photo-credit { position:absolute; right:14px; bottom:8px; z-index:1; font-size:14px; color:#F6E8D2; opacity:.85; }
   .hero-grid { display:flex; flex-wrap:wrap; gap:48px; align-items:center; }
   .hero-text { flex: 1 1 460px; }
   .hero h1 { font-size: clamp(40px, 6vw, 60px); line-height:1.1; margin: 0 0 20px; }
-  .hero p { font-size: 24px; margin: 0 0 28px; color:#E4EAF2; }
-  .badge { display:inline-block; background: var(--sun); color:#1A1A1A; font-weight:800; padding: 8px 18px; border-radius: 10px; margin-bottom: 22px; font-size: 19px; }
+  .hero p { font-size: 24px; margin: 0 0 28px; color:#F6E8D2; }
+  .badge { display:inline-block; background: var(--sun); color:#1A1A1A; font-weight:800; padding: 8px 18px; border-radius: 999px; margin-bottom: 22px; font-size: 19px; }
   .btn { display:inline-block; background: var(--sun); color:#1A1A1A; text-decoration:none; font-weight:800; padding: 16px 28px; border-radius: 12px; font-size: 22px; min-height:44px; }
   .btn:hover, .btn:focus { background:#F2913F; color:#1A1A1A; }
   .btn.ghost { background: transparent; color:#fff; border: 2px solid #fff; }
   .hero-text .btn { margin: 0 12px 12px 0; }
   .btn.ghost:hover, .btn.ghost:focus { background:#fff; color: var(--navy); }
+  .memories { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 26px; padding:0; margin: 28px 0 0; list-style:none; }
+  .memories li { background:#fff; border: 2px solid var(--line); border-radius: 4px; padding: 12px 12px 16px; box-shadow: 4px 6px 0 #E8D6B6; color: var(--muted); }
+  .memories li:nth-child(odd) { transform: rotate(-.8deg); } .memories li:nth-child(even) { transform: rotate(.7deg); }
+  .memories img { display:block; width:100%; aspect-ratio: 4 / 3; object-fit: cover; filter: sepia(.45) contrast(.95); margin-bottom: 12px; }
+  .credit { font-size: 16px; color: var(--muted); margin-top: 22px; }
+  .memories small { display:block; font-size: 15px; margin-top: 6px; opacity:.8; }
+  .memories strong { display:block; font-size: 26px; color: var(--navy); margin-bottom: 2px; }
   .steps { counter-reset: s; display:flex; flex-wrap:wrap; gap:24px; padding:0; list-style:none; }
-  .steps li { flex: 1 1 280px; background: var(--soft); border-radius: 18px; padding: 30px; counter-increment: s; }
+  .steps li { flex: 1 1 280px; background: #fff; border: 2px solid var(--line); border-radius: 6px; box-shadow: 4px 5px 0 #E8D6B6; padding: 30px; counter-increment: s; }
   .steps li::before { content: counter(s); display:inline-flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:50%; background: var(--sun); color:#1A1A1A; font-weight:800; font-size:26px; margin-bottom: 14px; }
   .steps h3 { margin:0 0 8px; font-size: 26px; color: var(--navy); }
   .steps p { margin:0; color: var(--muted); }
@@ -39,13 +50,13 @@
   section { padding: 72px 0; }
   h2 { font-size: 38px; color: var(--navy); margin: 0 0 24px; line-height:1.2; }
   .cards { display:flex; flex-wrap:wrap; gap:24px; }
-  .card { flex: 1 1 280px; background: var(--soft); border-radius: 18px; padding: 30px; }
+  .card { flex: 1 1 280px; background: #fff; border: 2px solid var(--line); border-radius: 6px; box-shadow: 4px 5px 0 #E8D6B6; padding: 30px; }
   .card h3 { margin:0 0 10px; font-size: 26px; color: var(--navy); }
   .card p { margin:0; color: var(--muted); }
   .soon { background: var(--soft); }
   .follow { display:flex; flex-wrap:wrap; gap:16px; margin-top: 24px; }
-  .follow a { background:#fff; border: 2px solid var(--navy); border-radius: 12px; padding: 14px 22px; text-decoration:none; }
-  footer { padding: 36px 0 48px; color: var(--muted); font-size: 18px; border-top: 1px solid #DDE3EA; }
+  .follow a { background:#fff; border: 2px solid var(--navy); border-radius: 999px; padding: 14px 22px; text-decoration:none; }
+  footer { padding: 36px 0 48px; color: var(--muted); font-size: 18px; border-top: 4px double var(--line); }
 </style>
 </head>
 <body>
@@ -57,6 +68,7 @@
 
 <main>
   <div class="hero">
+    <span class="hero-photo-credit">Kinderen in de Jordaan, 1951 · Nationaal Archief</span>
     <div class="wrap hero-grid">
       <div class="hero-text">
         <span class="badge">Puzzelen met gezelschap</span>
@@ -72,6 +84,22 @@
   </div>
 
   <section>
+    <div class="wrap">
+      <h2>Weet u het nog?</h2>
+      <p>De melkboer die elke ochtend langskwam. De radio op zondagmiddag. Tollen en knikkeren op straat. Onze puzzels gaan over de tijd die u kent, zodat u onderweg even kunt terugdenken en vertellen.</p>
+      <ul class="memories">
+        <li><img src="img/jordaan-1951.jpg" alt="Kinderen spelen op de stoep in de Jordaan" loading="lazy"><strong>Buiten spelen</strong>Op straat, met de buurkinderen, tot het donker werd.<small>De Jordaan, 1951 · Nationaal Archief</small></li>
+        <li><img src="img/plassen-1952.jpg" alt="Vier lachende kinderen in laarsjes staan in een plas" loading="lazy"><strong>Door de plassen</strong>Laarsjes aan en lekker springen na de regen.<small>1952 · Nationaal Archief</small></li>
+        <li><img src="img/kermis-1945.jpg" alt="Kinderen in klederdracht bij de draaimolen op de kermis in Volendam" loading="lazy"><strong>De kermis</strong>De draaimolen, de muziek en een dubbeltje in je zak.<small>Volendam, 1945 · Nationaal Archief</small></li>
+        <li><img src="img/schaatsen-1971.jpg" alt="Kinderen schaatsen op een bevroren gracht in Amsterdam" loading="lazy"><strong>Schaatsen</strong>Op de bevroren gracht, met rode wangen.<small>Amsterdam, 1971 · Nationaal Archief</small></li>
+        <li><img src="img/ijspret-1961.jpg" alt="Meisjes in klederdracht schaatsen op het ijs in Volendam" loading="lazy"><strong>IJspret</strong>De hele buurt op het ijs, jong en oud.<small>Volendam, 1961 · Nationaal Archief</small></li>
+        <li><img src="img/zomerplein-1975.jpg" alt="Kinderen spelen met een waterslang op een plein in de zomer" loading="lazy"><strong>Een warme zomerdag</strong>Spelen met de tuinslang op het plein.<small>1975 · Nationaal Archief</small></li>
+      </ul>
+      <p class="credit">Foto's: Nationaal Archief, via Wikimedia Commons (vrij van rechten, CC0 of publiek domein).</p>
+    </div>
+  </section>
+
+  <section class="soon">
     <div class="wrap">
       <h2>Zo werkt het</h2>
       <ol class="steps">
@@ -92,7 +120,7 @@
     </div>
   </section>
 
-  <section class="soon">
+  <section>
     <div class="wrap">
       <h2>Waar Wijs &amp; Wakker voor staat</h2>
       <div class="cards">
@@ -112,7 +140,7 @@
     </div>
   </section>
 
-  <section>
+  <section class="soon">
     <div class="wrap">
       <h2>Binnenkort: puzzelboeken in grote letters</h2>
       <p>Als eerste komen woordzoekers en sudoku's in echt grote letters, met alle antwoorden achterin. Daarna volgen meer producten om scherp en bezig te blijven. Volg ons, dan hoort u het als eerste.</p>
