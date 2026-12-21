@@ -60,6 +60,11 @@
   .memlist .row { display:flex; flex-wrap:wrap; gap: 10px; }
   .memlist .row a, .memlist .row button { font-size: 18px; min-height: 46px; padding: 8px 18px; border-radius: 10px; }
   .memlist .row a { display:inline-flex; align-items:center; border: 2px solid var(--navy); background:#fff; text-decoration:none; }
+  .chk { display:flex; gap: 12px; align-items:flex-start; font-size: 19px; margin: 0 0 14px; cursor:pointer; }
+  .chk input { width: 26px; height: 26px; margin-top: 4px; flex: none; accent-color: var(--navy); }
+  .reply { background:#fff; border: 2px solid var(--line); border-radius: 8px; padding: 16px 20px; margin: 12px 0; }
+  .reply .who { margin:0 0 6px; font-size: 17px; color: var(--muted); }
+  .reply .said { margin:0; font-size: 24px; font-weight:700; color: var(--navy); }
   button.rec { background: #B3261E; border-color: #B3261E; color: #fff; }
   input[type=text] { font: inherit; padding: 12px 14px; border: 2px solid #C9D3DF; border-radius: 12px; width: 100%; max-width: 360px; min-height: 52px; }
   .coach { background: #F3DFC0; border-left: 8px solid var(--sun); border-radius: 12px; padding: 18px 22px; margin: 0 0 22px; font-size: 24px; font-weight: 700; color: var(--navy); }
@@ -230,12 +235,17 @@ function render(p, title){
         <p class="q" id="tellQ"></p>
         <label class="lbl" for="story">Uw verhaal</label>
         <textarea id="story" rows="5" placeholder="Typ hier, of tik op 'Spreek in'"></textarea>
+        <label class="chk" id="consentRow" hidden><input type="checkbox" id="consentAI"> Marieke mag kort op mijn verhaal reageren. Mijn verhaal wordt hiervoor eenmalig naar een externe AI-dienst gestuurd. Wij bewaren het niet. Zonder vinkje blijft alles op dit apparaat.</label>
         <div class="buttons">
           <button type="button" id="mic" hidden>Spreek in</button>
           <button type="button" class="primary" id="saveStory">Bewaar mijn verhaal</button>
         </div>
         <p class="hint" id="micHint" hidden>Spreek rustig en duidelijk. Het inspreken gebruikt de spraakherkenning van uw browser. Bij sommige browsers wordt het geluid daarvoor naar de maker van de browser gestuurd.</p>
         <p class="msg" id="tellMsg" role="status"></p>
+        <div class="reply" id="tellReply" hidden>
+          <p class="who">Reactie van Marieke (virtueel, gemaakt met AI)</p>
+          <p class="said" id="tellReplyText"></p>
+        </div>
         <p class="hint">Uw verhaal wordt alleen op dit apparaat bewaard. Delen doet u zelf, als u dat wilt.</p>
       </div>
       <div class="grid play" id="play" style="${gridStyle}">${cells(false)}</div>
@@ -380,6 +390,8 @@ function tap(i){
 }
 
 /* ---- Vertel eens: een herinnering typen of inspreken en bewaren ---- */
+// Adres van het tussenstuk (Cloudflare Worker). Leeg = geen AI-reactie en geen toestemmingsvinkje.
+const REACTIE_URL = "";
 const QUESTIONS = {
   vroeger: "Weet u nog de melkboer? Vertel eens hoe dat ging bij u in de straat.",
   tuin: "Heeft u zelf ook een tuin gehad? Welke bloemen vond u het mooist?",
@@ -439,7 +451,26 @@ function bindTell(){
     saveStories(all);
     story.value=""; renderMemories();
     tmsg.textContent = met("Wat mooi{n}. Dank u wel dat u dit vertelt. Uw verhaal staat onder 'Mijn herinneringen'.");
+    document.getElementById("tellReply").hidden = true;
+    if(REACTIE_URL && document.getElementById("consentAI").checked) askReply(tekst, tmsg);
   });
+  if(REACTIE_URL) document.getElementById("consentRow").hidden = false;
+}
+async function askReply(tekst, tmsg){
+  const ctrl = new AbortController(); const timer = setTimeout(()=>ctrl.abort(), 20000);
+  tmsg.textContent = "Marieke leest uw verhaal...";
+  try{
+    const r = await fetch(REACTIE_URL, { method:"POST", headers:{ "Content-Type":"application/json" }, signal: ctrl.signal,
+      body: JSON.stringify({ tekst, naam: naam(), thema: THEME_NAME[play.theme] || "" }) });
+    if(!r.ok) throw new Error("status "+r.status);
+    const d = await r.json();
+    if(!d.reactie) throw new Error("leeg");
+    document.getElementById("tellReplyText").textContent = d.reactie;
+    document.getElementById("tellReply").hidden = false;
+    tmsg.textContent = met("Wat mooi{n}. Uw verhaal staat onder 'Mijn herinneringen'.");
+  } catch(e){
+    tmsg.textContent = met("Uw verhaal is bewaard{n}. Marieke kon nu niet reageren, maar uw verhaal staat veilig onder 'Mijn herinneringen'.");
+  } finally { clearTimeout(timer); }
 }
 function openTell(){
   const tell=document.getElementById("tell");
