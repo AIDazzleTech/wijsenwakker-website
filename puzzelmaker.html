@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzelmaker – Wijs &amp; Wakker</title>
+<meta name="description" content="Maak en print gratis een woordzoeker in echt grote letters. Kies een thema of gebruik uw eigen woorden.">
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+  :root { --navy:#1F3A5F; --sun:#E07A2E; --ink:#1A2433; --soft:#F6F7F9; --muted:#44546A; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Verdana, Arial, sans-serif; font-size: 21px; line-height: 1.5; color: var(--ink); background:#fff; }
+  a { color: var(--navy); font-weight: 700; }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 24px 0; border-bottom: 1px solid #DDE3EA; }
+  .brand { display:flex; align-items:center; gap:14px; text-decoration:none; color: var(--navy); }
+  .brand img { width: 64px; height: auto; }
+  .brand span { font-size: 28px; font-weight: 800; }
+  h1 { font-size: clamp(34px, 5vw, 48px); color: var(--navy); margin: 40px 0 8px; line-height: 1.15; }
+  .intro { color: var(--muted); margin: 0 0 28px; }
+  .panel { background: var(--soft); border-radius: 18px; padding: 28px; display:flex; flex-direction:column; gap: 22px; }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend, label.lbl { font-weight: 800; color: var(--navy); margin-bottom: 10px; display:block; font-size: 22px; }
+  .choices { display:flex; flex-wrap:wrap; gap: 12px; }
+  .choices label { display:flex; align-items:center; gap:10px; background:#fff; border: 2px solid #C9D3DF; border-radius: 12px; padding: 12px 18px; cursor:pointer; min-height: 52px; }
+  .choices input { width: 24px; height: 24px; accent-color: var(--navy); }
+  .choices label:has(input:checked) { border-color: var(--navy); background: #E8EEF6; }
+  textarea { width: 100%; min-height: 110px; font: inherit; padding: 14px; border: 2px solid #C9D3DF; border-radius: 12px; }
+  .hint { font-size: 18px; color: var(--muted); margin: 6px 0 0; }
+  .buttons { display:flex; flex-wrap:wrap; gap: 14px; }
+  button { font: inherit; font-weight: 800; border-radius: 12px; padding: 14px 26px; min-height: 56px; cursor:pointer; border: 2px solid var(--navy); background:#fff; color: var(--navy); }
+  button.primary { background: var(--sun); border-color: var(--sun); color:#1A1A1A; }
+  button:hover { filter: brightness(0.96); }
+  .msg { color: #9A3B00; font-weight: 700; margin: 0; }
+  .sheet { margin: 36px 0 60px; }
+  .page { background:#fff; border: 1px solid #DDE3EA; border-radius: 12px; padding: 32px; margin-bottom: 28px; }
+  .page h2 { margin: 0 0 6px; font-size: 34px; color: var(--navy); }
+  .page .sub { margin: 0 0 22px; color: var(--muted); font-size: 19px; }
+  .grid { display:grid; border: 3px solid var(--ink); width: 100%; max-width: 720px; margin: 0 auto; }
+  .grid div { aspect-ratio: 1 / 1; display:flex; align-items:center; justify-content:center; font-weight: 700; border-right: 1px solid #B8C2CF; border-bottom: 1px solid #B8C2CF; font-family: Verdana, Arial, sans-serif; }
+  .grid div.hit { background: #FCE3CF; font-weight: 900; }
+  .words { display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 24px; margin-top: 26px; font-size: 26px; font-weight: 700; padding: 0; list-style: none; }
+  .words li::before { content: "☐ "; color: var(--muted); }
+  .foot { margin-top: 20px; font-size: 15px; color: var(--muted); text-align:center; }
+  footer { padding: 30px 0 46px; color: var(--muted); font-size: 18px; border-top: 1px solid #DDE3EA; }
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    body { font-size: 14pt; }
+    header, .no-print, footer { display:none !important; }
+    .sheet { margin:0; }
+    .page { border:0; padding:0; margin:0; page-break-after: always; break-after: page; }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+    .grid { max-width: 180mm; }
+    .words { font-size: 18pt; }
+  }
+</style>
+</head>
+<body>
+<header class="no-print">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="logo.svg" alt="" width="64" height="50"><span>Wijs &amp; Wakker</span></a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="no-print">
+    <h1>Puzzelmaker: woordzoeker in grote letters</h1>
+    <p class="intro">Kies een thema of typ uw eigen woorden. Klik op "Maak puzzel" en print hem uit. Gratis, zonder account.</p>
+
+    <form class="panel" id="form" onsubmit="return false">
+      <fieldset>
+        <legend>Thema</legend>
+        <div class="choices" id="themes"></div>
+      </fieldset>
+
+      <div id="ownBox" hidden>
+        <label class="lbl" for="own">Uw eigen woorden</label>
+        <textarea id="own" placeholder="Bijvoorbeeld de namen van uw kleinkinderen, één per regel of met komma's"></textarea>
+        <p class="hint">Alleen letters. Woorden van 3 tot 12 letters. Er wordt niets opgeslagen of verstuurd.</p>
+      </div>
+
+      <fieldset>
+        <legend>Moeilijkheid</legend>
+        <div class="choices">
+          <label><input type="radio" name="level" value="1" checked> Makkelijk</label>
+          <label><input type="radio" name="level" value="2"> Gemiddeld</label>
+          <label><input type="radio" name="level" value="3"> Pittig</label>
+        </div>
+        <p class="hint">Makkelijk: woorden staan van links naar rechts en van boven naar beneden. Pittig: ook schuin en achterstevoren.</p>
+      </fieldset>
+
+      <div class="buttons">
+        <button type="button" class="primary" id="make">Maak puzzel</button>
+        <button type="button" id="today">Puzzel van vandaag</button>
+        <button type="button" id="print" disabled>Printen</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+  </div>
+
+  <div class="sheet" id="sheet" aria-live="polite"></div>
+</main>
+
+<footer class="no-print">
+  <div class="wrap">© 2026 Wijs &amp; Wakker · <a href="index.html">Terug naar de homepage</a></div>
+</footer>
+
+<script>
+const THEMES = {
+  tuin:    { name: "In de tuin", words: ["ROOS","TULP","HARK","SCHOP","GIETER","VIJVER","HEG","BLOEM","MADELIEF","ZONNEBLOEM","GRAS","BOOM","BANKJE","SCHUUR","KRUIWAGEN","VLINDER"] },
+  keuken:  { name: "In de keuken", words: ["PAN","LEPEL","VORK","OVEN","KETEL","SOEP","BROOD","KOEKJE","SCHORT","BORD","KOPJE","THEE","KOFFIE","RECEPT","TAART","GARDE"] },
+  vroeger: { name: "Vroeger", words: ["MELKBOER","BRIEF","RADIO","TOLLEN","KNIKKEREN","HINKELEN","SCHOOLBORD","FIETSBEL","KAPSTOK","ZEEPKIST","KACHEL","GRAMMOFOON","TELEGRAM","PETTICOAT","BAKFIETS","WASTOBBE"] },
+  dieren:  { name: "Dieren", words: ["KAT","HOND","PAARD","SCHAAP","EEND","MEREL","EGEL","KONIJN","VOS","GEIT","ZWAAN","UIL","MUS","HAAS","REIGER","KIKKER"] },
+  kerst:   { name: "Kerst", words: ["KERSTBOOM","PIEK","SNEEUW","KAARS","STER","ENGEL","CADEAU","KRANS","HULST","SLEE","DINER","LICHTJES","KERSTSTOL","OLIEBOL","GLUHWEIN","ARRESLEE"] },
+  eigen:   { name: "Eigen woorden", words: [] }
+};
+const LEVELS = {
+  1: { size: 10, count: 8,  dirs: [[0,1],[1,0]] },
+  2: { size: 12, count: 11, dirs: [[0,1],[1,0],[1,1]] },
+  3: { size: 14, count: 14, dirs: [[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]] }
+};
+const FILL = "EEEEEEAAAANNNNTTTIIIOOORRRDDSSLLGKKMMUVHBPWJZCF";
+
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffle(arr, rnd){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function clean(w){ return w.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,""); }
+
+function build(words, level, rnd){
+  const {size, dirs} = LEVELS[level];
+  for (let attempt=0; attempt<40; attempt++){
+    const grid = Array.from({length:size},()=>Array(size).fill(""));
+    const placed = [];
+    const sorted = words.slice().sort((a,b)=>b.length-a.length);
+    for (const w of sorted){
+      if (w.length > size) continue;
+      let ok=false;
+      for (let t=0; t<300 && !ok; t++){
+        const [dr,dc] = dirs[Math.floor(rnd()*dirs.length)];
+        const r0 = Math.floor(rnd()*size), c0 = Math.floor(rnd()*size);
+        const rEnd = r0+dr*(w.length-1), cEnd = c0+dc*(w.length-1);
+        if (rEnd<0||rEnd>=size||cEnd<0||cEnd>=size) continue;
+        let fits=true;
+        for (let i=0;i<w.length;i++){ const ch=grid[r0+dr*i][c0+dc*i]; if(ch && ch!==w[i]){ fits=false; break; } }
+        if (!fits) continue;
+        const cells=[];
+        for (let i=0;i<w.length;i++){ grid[r0+dr*i][c0+dc*i]=w[i]; cells.push((r0+dr*i)*size+(c0+dc*i)); }
+        placed.push({word:w, cells}); ok=true;
+      }
+    }
+    if (placed.length === words.filter(w=>w.length<=size).length){
+      for (let r=0;r<size;r++) for (let c=0;c<size;c++) if(!grid[r][c]) grid[r][c]=FILL[Math.floor(rnd()*FILL.length)];
+      return {grid, placed, size};
+    }
+  }
+  return null;
+}
+
+function render(p, title){
+  const sheet=document.getElementById("sheet");
+  const fontSize = p.size<=10 ? "clamp(20px,4.6vw,40px)" : p.size<=12 ? "clamp(18px,3.9vw,34px)" : "clamp(15px,3.3vw,29px)";
+  const hits = new Set(p.placed.flatMap(x=>x.cells));
+  const cells = (sol)=> p.grid.flat().map((ch,i)=>`<div class="${sol&&hits.has(i)?"hit":""}">${ch}</div>`).join("");
+  const words = p.placed.map(x=>x.word).sort().map(w=>`<li>${w}</li>`).join("");
+  const gridStyle = `grid-template-columns:repeat(${p.size},1fr);font-size:${fontSize}`;
+  sheet.innerHTML = `
+    <section class="page">
+      <h2>${title}</h2>
+      <p class="sub">Zoek de woorden in het rooster. Streep ze af als u ze gevonden heeft.</p>
+      <div class="grid" style="${gridStyle}">${cells(false)}</div>
+      <ul class="words">${words}</ul>
+      <p class="foot">Wijs &amp; Wakker · wijsenwakker.nl</p>
+    </section>
+    <section class="page">
+      <h2>Oplossing: ${title}</h2>
+      <p class="sub">De gevonden woorden zijn gekleurd.</p>
+      <div class="grid" style="${gridStyle}">${cells(true)}</div>
+      <p class="foot">Wijs &amp; Wakker · wijsenwakker.nl</p>
+    </section>`;
+  document.getElementById("print").disabled=false;
+  sheet.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+}
+
+const themesEl=document.getElementById("themes");
+themesEl.innerHTML = Object.entries(THEMES).map(([k,t],i)=>`<label><input type="radio" name="theme" value="${k}" ${i===0?"checked":""}> ${t.name}</label>`).join("");
+themesEl.addEventListener("change",()=>{ document.getElementById("ownBox").hidden = form.theme.value!=="eigen"; });
+const form=document.getElementById("form");
+const msg=document.getElementById("msg");
+
+function make(seed){
+  msg.textContent="";
+  const level=Number(form.level.value);
+  const themeKey=form.theme.value;
+  let words, title;
+  const rnd = mulberry32(seed);
+  if (themeKey==="eigen"){
+    words=[...new Set(document.getElementById("own").value.split(/[\n,;]+/).map(clean).filter(w=>w.length>=3))];
+    const tooLong=words.filter(w=>w.length>LEVELS[level].size);
+    if (tooLong.length){ msg.textContent=`Te lang voor deze moeilijkheid: ${tooLong.join(", ")}. Kies "Pittig" of kortere woorden.`; return; }
+    if (words.length<3){ msg.textContent="Typ minstens 3 woorden van 3 letters of meer."; return; }
+    words=words.slice(0,LEVELS[level].count+4);
+    title="Mijn woordzoeker";
+  } else {
+    words=shuffle(THEMES[themeKey].words.filter(w=>w.length<=LEVELS[level].size), rnd).slice(0,LEVELS[level].count);
+    title="Woordzoeker: "+THEMES[themeKey].name;
+  }
+  const p=build(words, level, rnd);
+  if(!p){ msg.textContent="Het lukte niet om alle woorden te plaatsen. Probeer minder of kortere woorden."; return; }
+  render(p, title);
+}
+document.getElementById("make").addEventListener("click",()=>make(Math.floor(Math.random()*1e9)));
+document.getElementById("today").addEventListener("click",()=>{
+  const d=new Date(); const seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+  const keys=Object.keys(THEMES).filter(k=>k!=="eigen");
+  form.theme.value = keys[seed % keys.length];
+  document.getElementById("ownBox").hidden=true;
+  make(seed);
+});
+document.getElementById("print").addEventListener("click",()=>window.print());
+</script>
+</body>
+</html>
