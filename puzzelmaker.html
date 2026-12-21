@@ -171,6 +171,10 @@ const THEMES = {
   vroeger: { name: "Vroeger", words: ["MELKBOER","BRIEF","RADIO","TOLLEN","KNIKKEREN","HINKELEN","SCHOOLBORD","FIETSBEL","KAPSTOK","ZEEPKIST","KACHEL","GRAMMOFOON","TELEGRAM","PETTICOAT","BAKFIETS","WASTOBBE"] },
   dieren:  { name: "Dieren", words: ["KAT","HOND","PAARD","SCHAAP","EEND","MEREL","EGEL","KONIJN","VOS","GEIT","ZWAAN","UIL","MUS","HAAS","REIGER","KIKKER"] },
   kerst:   { name: "Kerst", words: ["KERSTBOOM","PIEK","SNEEUW","KAARS","STER","ENGEL","CADEAU","KRANS","HULST","SLEE","DINER","LICHTJES","KERSTSTOL","OLIEBOL","GLUHWEIN","ARRESLEE"] },
+  maan:    { name: "De maanlanding", intro: "21 juli 1969: veel gezinnen bleven die nacht op om de eerste stappen op de maan te zien. Zoek de woorden van die bijzondere nacht.", words: ["MAAN","RAKET","NACHT","STER","TELEVISIE","ASTRONAUT","ARMSTRONG","ALDRIN","APOLLO","ADELAAR","VOETSTAP","OPBLIJVEN","BUREN","FAMILIE","ZWARTWIT","AARDE"] },
+  elfsteden: { name: "De Elfstedentocht", intro: "18 januari 1963: heel Nederland keek en luisterde mee naar de Elfstedentocht. Zoek de steden en de woorden van het ijs.", words: ["SCHAATS","IJS","FRIESLAND","LEEUWARDEN","DOKKUM","STAVOREN","HINDELOOPEN","BOLSWARD","SNEEK","SLOTEN","HARLINGEN","FRANEKER","WORKUM","IJLST","PAPING","WINTER"] },
+  oranje:  { name: "Oranje in 1988", intro: "25 juni 1988: Oranje werd Europees kampioen en de straten kleurden oranje. Zoek de woorden van dat feest.", words: ["ORANJE","VOETBAL","GULLIT","RIJKAARD","KOEMAN","MICHELS","KAMPIOEN","DOELPUNT","VLAG","SUPPORTER","STADION","FEEST","TRIBUNE","SJAAL","MUNCHEN","BEKER"] },
+  sinterklaas: { name: "Sinterklaas", words: ["SINTERKLAAS","PIET","SCHOEN","WORTEL","PEPERNOTEN","CHOCOLADE","MIJTER","STOOMBOOT","PAKJESAVOND","GEDICHT","SURPRISE","ZAK","ROEDE","BANKET","SCHIMMEL","LIEDJE"] },
   eigen:   { name: "Eigen woorden", words: [] }
 };
 const LEVELS = {
@@ -352,7 +356,7 @@ function updateStreak(){
 function startPlay(p){
   play = { p, found: new Set(), start: null, theme: form.theme.value };
   bindTell();
-  say(met(pick(MSG.start)));
+  say(THEMES[play.theme] && THEMES[play.theme].intro ? THEMES[play.theme].intro : met(pick(MSG.start)));
   showVideo("start");
   const el=document.getElementById("play");
   el.addEventListener("click", e=>{ const c=e.target.closest("[data-i]"); if(c) tap(Number(c.dataset.i)); });
@@ -398,9 +402,13 @@ const QUESTIONS = {
   keuken: "Wat kookte u het liefst, en voor wie?",
   dieren: "Had u vroeger een huisdier? Hoe heette het?",
   kerst: "Hoe vierde u vroeger Kerst? Wat hoorde er altijd bij?",
+  maan: "Waar keek u naar de maanlanding, en wie zat er bij u?",
+  elfsteden: "Heeft u de Elfstedentocht gevolgd, of zelf geschaatst? Vertel eens hoe dat was.",
+  oranje: "Waar keek u naar Oranje in 1988, en met wie? Hoe vierde u het feest?",
+  sinterklaas: "Hoe vierde u vroeger Sinterklaas? Wat zat er in uw schoen?",
   eigen: "Vertel eens iets over de mensen of de dingen uit uw puzzel."
 };
-const THEME_NAME = { vroeger:"Vroeger", tuin:"In de tuin", keuken:"In de keuken", dieren:"Dieren", kerst:"Kerst", eigen:"Mijn puzzel" };
+const THEME_NAME = { vroeger:"Vroeger", tuin:"In de tuin", keuken:"In de keuken", dieren:"Dieren", kerst:"Kerst", maan:"De maanlanding", elfsteden:"De Elfstedentocht", oranje:"Oranje in 1988", sinterklaas:"Sinterklaas", eigen:"Mijn puzzel" };
 
 function loadStories(){ try { return JSON.parse(store.get("ww_stories") || "[]"); } catch(e){ return []; } }
 function saveStories(a){ store.set("ww_stories", JSON.stringify(a)); }
@@ -479,6 +487,12 @@ function openTell(){
   tell.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"center"});
 }
 renderMemories();
+
+// Een link vanaf de startpagina (puzzelmaker.html?thema=maan) opent meteen die puzzel.
+(function(){
+  const k = new URLSearchParams(location.search).get("thema");
+  if(k && THEMES[k] && k!=="eigen"){ form.theme.value = k; document.getElementById("make").click(); }
+})();
 </script>
 </body>
 </html>

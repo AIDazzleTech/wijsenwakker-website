@@ -38,6 +38,23 @@
   .memories li:nth-child(6n+1){--c:#F28C1B;border-color:#F28C1B} .memories li:nth-child(6n+2){--c:#2C7FB8;border-color:#2C7FB8} .memories li:nth-child(6n+3){--c:#C8372D;border-color:#C8372D} .memories li:nth-child(6n+4){--c:#2E8B57;border-color:#2E8B57} .memories li:nth-child(6n+5){--c:#E0A800;border-color:#E0A800} .memories li:nth-child(6n){--c:#0E5A66;border-color:#0E5A66}
   .memories li:nth-child(odd) { transform: rotate(-.8deg); } .memories li:nth-child(even) { transform: rotate(.7deg); }
   .memories img { display:block; width:100%; aspect-ratio: 4 / 3; object-fit: cover; filter: saturate(1.15); margin-bottom: 12px; }
+  .moon { padding: 56px 0 8px; }
+  .moon-card { display:flex; flex-wrap:wrap; border-radius: 18px; overflow:hidden; background:#0B2A44; color:#fff; }
+  .moon-art { flex: 1 1 260px; display:flex; align-items:center; justify-content:center; min-height: 240px; background: radial-gradient(circle at 30% 30%, #17406B 0%, #0B2A44 70%); }
+  .moon-text { flex: 2 1 420px; padding: 40px; display:flex; flex-direction:column; gap: 12px; justify-content:center; }
+  .moon-text h2 { color:#fff; margin:0; }
+  .moon-text p { margin:0; color:#E6EEF5; }
+  .moon-date { color:#FFD58A; font-size:18px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+  .timeline { padding: 48px 0 24px; }
+  .moments { list-style:none; padding:0; margin: 26px 0 0; display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; }
+  .moments li { background:#fff; border: 2px solid var(--c); border-radius: 12px; overflow:hidden; box-shadow: 5px 6px 0 var(--c); }
+  .moments li > a { display:block; height:100%; text-decoration:none; color: var(--ink); font-weight:400; }
+  .moments li > a:hover, .moments li > a:focus { background:#FFF8E8; }
+  .moments .yr { display:block; background: var(--c); color: var(--t); font-size: 32px; font-weight: 800; padding: 8px 18px; }
+  .moments li div { padding: 14px 18px 20px; }
+  .moments h3 { margin: 0 0 6px; font-size: 24px; line-height:1.2; color: var(--navy); }
+  .moments p { margin: 0; font-size: 18px; line-height:1.5; color: var(--muted); }
+  .moments p strong { display:block; margin-top: 8px; color: var(--navy); }
   .credit { font-size: 16px; color: var(--muted); margin-top: 22px; }
   .memories small { display:block; font-size: 15px; margin-top: 6px; opacity:.8; }
   .memories strong { display:block; font-size: 26px; color: var(--navy); margin-bottom: 2px; }
@@ -86,9 +103,49 @@
     </div>
   </div>
 
+  <section class="moon">
+    <div class="wrap">
+      <div class="moon-card">
+        <div class="moon-art">
+          <svg width="200" height="200" viewBox="0 0 220 220" role="img" aria-label="Volle maan boven een klein televisietoestel">
+            <g fill="#fff" opacity=".9"><circle cx="30" cy="40" r="2"/><circle cx="190" cy="30" r="2.5"/><circle cx="170" cy="90" r="1.5"/><circle cx="50" cy="110" r="1.5"/><circle cx="110" cy="20" r="2"/></g>
+            <circle cx="110" cy="90" r="62" fill="#FFF1C2"/>
+            <g fill="#E9D79B"><circle cx="90" cy="72" r="11"/><circle cx="128" cy="104" r="14"/><circle cx="96" cy="112" r="6"/><circle cx="132" cy="66" r="5"/></g>
+            <rect x="62" y="150" width="96" height="58" rx="8" fill="#8A5A2B"/>
+            <rect x="70" y="157" width="62" height="44" rx="5" fill="#CFE3E6"/>
+            <circle cx="146" cy="170" r="4" fill="#F28C1B"/><circle cx="146" cy="186" r="4" fill="#F28C1B"/>
+          </svg>
+        </div>
+        <div class="moon-text">
+          <span class="moon-date">21 juli 1969</span>
+          <h2>Een nacht om nooit te vergeten</h2>
+          <p>Veel gezinnen bleven die nacht op, samen voor het kleine zwart-wit toestel, om de eerste stappen op de maan te zien. Waar zat u toen? En wie keek er met u mee?</p>
+          <p><a class="btn" href="puzzelmaker.html?thema=maan">Puzzel: de maanlanding</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="timeline">
+    <div class="wrap">
+      <h2>Mooie momenten, door de jaren heen</h2>
+      <p>Kies een moment dat u zich herinnert voor een puzzel en een kort verhaaltje.</p>
+      <ul class="moments">
+        <li style="--c:#C8372D;--t:#fff"><span class="yr">1945</span><div><h3>De vlaggen kwamen uit</h3><p>Bevrijdingsdag, 5 mei. Muziek, dansen en buren die elkaar om de hals vielen.</p></div></li>
+        <li style="--c:#F28C1B;--t:#1F1408"><span class="yr">1948</span><div><h3>Fanny Blankers-Koen</h3><p>De Vliegende Huisvrouw won vier gouden medailles op de Spelen in Londen.</p></div></li>
+        <li style="--c:#1F6EA3;--t:#fff"><a href="puzzelmaker.html?thema=elfsteden"><span class="yr">1963</span><div><h3>De Elfstedentocht</h3><p>Op 18 januari reed heel Friesland over het ijs, en heel Nederland leefde mee. <strong>Puzzel hierbij</strong></p></div></a></li>
+        <li style="--c:#25774A;--t:#fff"><span class="yr">1964</span><div><h3>Geesink en de Beatles</h3><p>Anton Geesink won judogoud in Tokio, en de Beatles kwamen naar Blokker.</p></div></li>
+        <li style="--c:#C8372D;--t:#fff"><span class="yr">1971</span><div><h3>Ajax in Europa</h3><p>De eerste van drie Europa Cups op rij voor Ajax, met Cruijff voorop.</p></div></li>
+        <li style="--c:#0E5A66;--t:#fff"><span class="yr">1972</span><div><h3>Ard Schenk</h3><p>Drie gouden medailles op de Winterspelen in Sapporo. Het hele land zat voor de buis.</p></div></li>
+        <li style="--c:#F28C1B;--t:#1F1408"><a href="puzzelmaker.html?thema=oranje"><span class="yr">1988</span><div><h3>Oranje Europees kampioen</h3><p>Op 25 juni, met Van Basten. De straten kleurden oranje. <strong>Puzzel hierbij</strong></p></div></a></li>
+        <li style="--c:#1F6EA3;--t:#fff"><a href="puzzelmaker.html?thema=sinterklaas"><span class="yr">Elk jaar</span><div><h3>Sinterklaas</h3><p>De schoen bij de schoorsteen, het gezang en de pakjesavond samen. <strong>Puzzel hierbij</strong></p></div></a></li>
+      </ul>
+    </div>
+  </section>
+
   <section>
     <div class="wrap">
-      <h2>Weet u het nog?</h2>
+      <h2>Het gewone geluk</h2>
       <p>De melkboer die elke ochtend langskwam. De radio op zondagmiddag. Tollen en knikkeren op straat. Onze puzzels gaan over de tijd die u kent, zodat u onderweg even kunt terugdenken en vertellen.</p>
       <ul class="memories">
         <li><img src="img/jordaan-1951.jpg" alt="Kinderen spelen op de stoep in de Jordaan" loading="lazy"><strong>Buiten spelen</strong>Op straat, met de buurkinderen, tot het donker werd.<small>De Jordaan, 1951 · Nationaal Archief</small></li>
