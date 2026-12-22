@@ -72,6 +72,7 @@
   .howto { color: var(--muted); font-size: 19px; margin: 0 0 14px; }
   .videobox { margin: 0 0 22px; }
   .videobox video { width: 100%; max-width: 720px; border-radius: 12px; background:#000; }
+  .videobox h3.archief { font-size: 24px; color: var(--navy); margin: 20px 0 8px; }
   .videobox p { font-size: 18px; color: var(--muted); margin: 6px 0 0; }
   @media screen {
     .grid.play div { cursor: pointer; user-select: none; -webkit-user-select: none; }
@@ -315,6 +316,10 @@ const VIDEOS = { start: {
   kerst:   "video/groet-kerst.mp4",
   maan:    "video/groet-maan.mp4"
 }, klaar: {} };
+// Echte archiefbeelden bij een thema (vrij van rechten, met bronvermelding).
+const ARCHIEF = {
+  maan: { src: "video/nasa-maanwandeling.mp4", titel: "De echte beelden van 1969", tekst: "De korrelige televisiebeelden van de eerste stappen op de maan.", bron: "NASA", url: "https://images.nasa.gov/details-Apollo%2011%20Moonwalk%20Montage.html" }
+};
 const VIDEO_TEXT = { start: "Een korte groet van Marieke bij deze puzzel.", klaar: "Een felicitatie voor de afgeronde puzzel." };
 
 const store = {
@@ -342,8 +347,11 @@ function say(text, done){ const c=document.getElementById("coach"); c.textConten
 function showVideo(key){
   const box=document.getElementById("videoBox");
   const src = VIDEOS[key] && VIDEOS[key][form.theme.value];
-  if(!src){ box.hidden=true; box.innerHTML=""; return; }
-  box.innerHTML=`<video controls preload="none" src="${src}"></video><p>${VIDEO_TEXT[key]} Dit is een virtuele verteller, geen echt persoon.</p>`;
+  const arch = key==="start" ? ARCHIEF[form.theme.value] : null;
+  if(!src && !arch){ box.hidden=true; box.innerHTML=""; return; }
+  let html = src ? `<video controls preload="none" src="${src}"></video><p>${VIDEO_TEXT[key]} Dit is een virtuele verteller, geen echt persoon.</p>` : "";
+  if(arch) html += `<h3 class="archief">${arch.titel}</h3><video controls preload="none" src="${arch.src}"></video><p>${arch.tekst} Bron: <a href="${arch.url}" target="_blank" rel="noopener">${arch.bron}</a>.</p>`;
+  box.innerHTML = html;
   box.hidden=false;
 }
 function dayNumber(){ const d=new Date(); return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); }
